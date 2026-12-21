@@ -15,7 +15,7 @@ pio run                        # Build only (no tests)
 ./publish.sh                   # Transpile, test, then publish to PlatformIO registry
 ```
 
-There is no single-test runner configured; all 23 tests run together via `pio test`.
+There is no single-test runner configured; all 29 tests run together via `pio test`.
 
 ## Architecture
 
