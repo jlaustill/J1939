@@ -9,7 +9,7 @@ C library (written in C-Next, transpiled to C) for parsing and constructing SAE 
 ## Build & Test Commands
 
 ```bash
-cnext src/J1939Message.cnx    # Transpile C-Next → C (uses cnext.config.json)
+cnx src/J1939Message.cnx    # Transpile C-Next → C (uses cnx.config.json)
 pio test                       # Run all tests (GoogleTest)
 pio run                        # Build only (no tests)
 ./publish.sh                   # Transpile, test, then publish to PlatformIO registry
@@ -24,7 +24,7 @@ There is no single-test runner configured; all 23 tests run together via `pio te
 - `src/J1939Message.c` — generated C implementation (do not edit directly)
 - `include/J1939Message.h` — generated C header (do not edit directly)
 
-**C-Next transpilation:** Run `cnext src/J1939Message.cnx` to regenerate `.c` and `.h` files. The `cnext.config.json` configures `basePath: "src"` and `headerOut: "include"` so headers land in `include/` without an extra `src/` prefix.
+**C-Next transpilation:** Run `cnx src/J1939Message.cnx` to regenerate `.c` and `.h` files. The `cnx.config.json` configures `basePath: "src"` and `headerOut: "include"` so headers land in `include/` without an extra `src/` prefix.
 
 **J1939 CAN ID bit layout (29-bit):**
 ```
@@ -40,10 +40,10 @@ Bits  0-7:  Source Address (SA, 8 bits)
 **Default state:** `canId` initializes to `0x80000000` (bit 31 set), data bytes default to `0xFF`.
 
 **API pattern:** `J1939Message` is a plain C struct. Functions live in the `J1939` scope:
-- `J1939_init(J1939Message* msg)` — initialize struct (replaces constructor)
-- `J1939_setCanId(J1939Message* msg, uint32_t canId)` — set CAN ID and decompose fields
-- `J1939_getSourceAddress(uint32_t canId)` — stateless getter (takes raw canId)
-- `J1939_setSourceAddress(J1939Message* msg, uint8_t sa)` — setter returns updated canId
+- `J1939__init(J1939Message* msg)` — initialize struct (replaces constructor)
+- `J1939__setCanId(J1939Message* msg, uint32_t canId)` — set CAN ID and decompose fields
+- `J1939__getSourceAddress(uint32_t canId)` — stateless getter (takes raw canId)
+- `J1939__setSourceAddress(J1939Message* msg, uint8_t sa)` — setter returns updated canId
 
 ## MCU Health module (`J1939McuHealth`)
 
@@ -55,12 +55,12 @@ MCU with its own SA so a listener collects health keyed by source address.
   `uptimeMinutes` (u16), plus `temperatureValid`/`bootCountValid`/`uptimeValid` bools.
 - **8-byte payload (LE):** B0–1 die temp (0.03125 °C/bit, −273 off, `0xFFFF`=N/A); B2
   reset cause (`0xFF`=not-implemented); B3–4 boot count; B5–6 uptime minutes; B7 reserved.
-- **Functions:** `J1939McuHealth_encode(const McuHealth*, uint8_t out[8])` writes the
-  sentinel for any field whose `*Valid` flag is false; `J1939McuHealth_decode(uint8_t
+- **Functions:** `J1939McuHealth__encode(const McuHealth*, uint8_t out[8])` writes the
+  sentinel for any field whose `*Valid` flag is false; `J1939McuHealth__decode(uint8_t
   data[8], McuHealth*)` clears the flag when a field holds its sentinel (`resetCause`
   passes through verbatim).
-- **Constants (header):** `J1939McuHealth_PGN`, `_TRANSMIT_INTERVAL_MS`, and reset-cause
-  codes `J1939McuHealth_RESET_*` (0–8, matching the i.MX RT1062 `SRSR` decode) + `_RESET_NOT_IMPLEMENTED` (`0xFF`).
+- **Constants (header):** `J1939McuHealth__PGN`, `_TRANSMIT_INTERVAL_MS`, and reset-cause
+  codes `J1939McuHealth__RESET_*` (0–8, matching the i.MX RT1062 `SRSR` decode) + `_RESET_NOT_IMPLEMENTED` (`0xFF`).
 - Tests: `test/J1939McuHealth_test.cpp` (encode, decode, sentinels, round-trip).
 
 ## Dependencies

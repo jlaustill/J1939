@@ -81,8 +81,8 @@ The generated header includes `extern "C"` guards, so it works directly in C++:
 #include <J1939Message.h>
 
 J1939Message msg;
-J1939_init(&msg);
-J1939_setCanId(&msg, 0x18EA00F8);
+J1939__init(&msg);
+J1939__setCanId(&msg, 0x18EA00F8);
 ```
 
 ## API Reference
@@ -141,14 +141,14 @@ SA. It carries MCU die temperature, reset cause, boot count, and uptime.
 | Bytes | Field | Encoding | N/A sentinel |
 |-------|-------|----------|--------------|
 | 0–1 | MCU die temp | 0.03125 °C/bit, offset −273 | `0xFFFF` |
-| 2 | Reset cause | `J1939McuHealth_RESET_*` code | `0xFF` (not implemented) |
+| 2 | Reset cause | `J1939McuHealth__RESET_*` code | `0xFF` (not implemented) |
 | 3–4 | Boot count | `uint16` | `0xFFFF` |
 | 5–6 | Uptime | `uint16` minutes | `0xFFFF` |
 | 7 | Reserved | `0xFF` | — |
 
 Each field carries its own N/A sentinel, so a controller that only knows some fields
 still emits a valid frame. Set the matching `*Valid` flag to `false` (or `resetCause` to
-`J1939McuHealth_RESET_NOT_IMPLEMENTED`) and `encode` writes the sentinel.
+`J1939McuHealth__RESET_NOT_IMPLEMENTED`) and `encode` writes the sentinel.
 
 ### Encoding on a transmitter
 
@@ -157,13 +157,13 @@ still emits a valid frame. Set the matching `*Valid` flag to `false` (or `resetC
 
 McuHealth h;
 h.temperatureC = 62.5f;   h.temperatureValid = true;
-h.resetCause   = J1939McuHealth_RESET_WDOG;
+h.resetCause   = J1939McuHealth__RESET_WDOG;
 h.bootCount    = 12;      h.bootCountValid   = true;
 h.uptimeMinutes = 340;    h.uptimeValid      = true;
 
 uint8_t data[8];
-J1939McuHealth_encode(&h, data);
-// send data on PGN J1939McuHealth_PGN, every J1939McuHealth_TRANSMIT_INTERVAL_MS ms
+J1939McuHealth__encode(&h, data);
+// send data on PGN J1939McuHealth__PGN, every J1939McuHealth__TRANSMIT_INTERVAL_MS ms
 ```
 
 ### Decoding on a listener
@@ -171,7 +171,7 @@ J1939McuHealth_encode(&h, data);
 ```cpp
 uint8_t data[8] = { /* received payload for PGN 0xFFDC */ };
 McuHealth h;
-J1939McuHealth_decode(data, &h);
+J1939McuHealth__decode(data, &h);
 
 if (h.temperatureValid) { /* h.temperatureC is the MCU die temp */ }
 // h.resetCause is passed through verbatim (0xFF = sender doesn't implement it)
