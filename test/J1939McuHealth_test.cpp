@@ -5,7 +5,7 @@
 static McuHealth makeFull() {
   McuHealth h;
   h.temperatureC = 60.0f;      // (60 + 273) * 32 = 10656 = 0x29A0
-  h.resetCause = J1939McuHealth_RESET_WDOG;   // 4
+  h.resetCause = J1939McuHealth__RESET_WDOG;   // 4
   h.bootCount = 7;
   h.uptimeMinutes = 1000;
   h.temperatureValid = true;
@@ -15,14 +15,14 @@ static McuHealth makeFull() {
 }
 
 TEST(J1939McuHealth, pgnConstant) {
-  EXPECT_EQ(J1939McuHealth_PGN, 0xFFDC);
-  EXPECT_EQ(J1939McuHealth_TRANSMIT_INTERVAL_MS, 1000);
+  EXPECT_EQ(J1939McuHealth__PGN, 0xFFDC);
+  EXPECT_EQ(J1939McuHealth__TRANSMIT_INTERVAL_MS, 1000);
 }
 
 TEST(J1939McuHealth, encodeFullFrame) {
   McuHealth h = makeFull();
   uint8_t out[8] = {0};
-  J1939McuHealth_encode(&h, out);
+  J1939McuHealth__encode(&h, out);
 
   // Temp 60C -> raw 10656 (0x29A0), little-endian.
   EXPECT_EQ(out[0], 0xA0);
@@ -44,9 +44,9 @@ TEST(J1939McuHealth, encodeSentinelsForInvalidFields) {
   h.temperatureValid = false;
   h.bootCountValid = false;
   h.uptimeValid = false;
-  h.resetCause = J1939McuHealth_RESET_NOT_IMPLEMENTED;  // 0xFF
+  h.resetCause = J1939McuHealth__RESET_NOT_IMPLEMENTED;  // 0xFF
   uint8_t out[8] = {0};
-  J1939McuHealth_encode(&h, out);
+  J1939McuHealth__encode(&h, out);
 
   EXPECT_EQ(out[0], 0xFF);
   EXPECT_EQ(out[1], 0xFF);
@@ -62,7 +62,7 @@ TEST(J1939McuHealth, decodeFullFrame) {
   // Temp raw 0x29A0 (60C), wdog(4), boot 7, uptime 1000 (0x03E8), reserved 0xFF.
   uint8_t data[8] = {0xA0, 0x29, 4, 0x07, 0x00, 0xE8, 0x03, 0xFF};
   McuHealth h;
-  J1939McuHealth_decode(data, &h);
+  J1939McuHealth__decode(data, &h);
 
   EXPECT_TRUE(h.temperatureValid);
   EXPECT_NEAR(h.temperatureC, 60.0f, 0.02f);
@@ -76,10 +76,10 @@ TEST(J1939McuHealth, decodeFullFrame) {
 TEST(J1939McuHealth, decodeSentinelsMarkInvalid) {
   uint8_t data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
   McuHealth h;
-  J1939McuHealth_decode(data, &h);
+  J1939McuHealth__decode(data, &h);
 
   EXPECT_FALSE(h.temperatureValid);
-  EXPECT_EQ(h.resetCause, J1939McuHealth_RESET_NOT_IMPLEMENTED);  // 0xFF passthrough
+  EXPECT_EQ(h.resetCause, J1939McuHealth__RESET_NOT_IMPLEMENTED);  // 0xFF passthrough
   EXPECT_FALSE(h.bootCountValid);
   EXPECT_FALSE(h.uptimeValid);
 }
@@ -87,10 +87,10 @@ TEST(J1939McuHealth, decodeSentinelsMarkInvalid) {
 TEST(J1939McuHealth, encodeThenDecodeRoundTrip) {
   McuHealth src = makeFull();
   uint8_t buf[8] = {0};
-  J1939McuHealth_encode(&src, buf);
+  J1939McuHealth__encode(&src, buf);
 
   McuHealth out;
-  J1939McuHealth_decode(buf, &out);
+  J1939McuHealth__decode(buf, &out);
 
   EXPECT_TRUE(out.temperatureValid);
   EXPECT_NEAR(out.temperatureC, src.temperatureC, 0.02f);
