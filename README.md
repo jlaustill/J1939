@@ -2,7 +2,7 @@
 
 A C library for parsing and constructing SAE J1939 CAN bus messages. Decomposes the 29-bit CAN identifier into semantic fields (priority, PGN, PDU format/specific, source address) and manages the 8-byte data payload.
 
-Written in [C-Next](https://github.com/jlaustill/c-next), transpiled to portable C. Works with any framework and platform.
+Written in [cnx](https://github.com/smeltworks/cnx), transpiled to portable C. Works with any framework and platform.
 
 ## Installation
 
