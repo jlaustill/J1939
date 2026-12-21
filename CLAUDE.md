@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-C library (written in C-Next, transpiled to C) for parsing and constructing SAE J1939 CAN bus messages. Provides a `J1939Message` struct and `J1939` scope functions that abstract the 29-bit J1939 CAN identifier into semantic fields (priority, PGN, PDU format/specific, source address) and manage the 8-byte data payload. Published to the PlatformIO registry as `jlaustill/J1939`.
+C library (written in cnx, transpiled to C) for parsing and constructing SAE J1939 CAN bus messages. Provides a `J1939Message` struct and `J1939` scope functions that abstract the 29-bit J1939 CAN identifier into semantic fields (priority, PGN, PDU format/specific, source address) and manage the 8-byte data payload. Published to the PlatformIO registry as `jlaustill/J1939`.
 
 ## Build & Test Commands
 
 ```bash
-cnx src/J1939Message.cnx    # Transpile C-Next → C (uses cnx.config.json)
+cnx src/J1939Message.cnx    # Transpile cnx → C (uses cnx.config.json)
 pio test                       # Run all tests (GoogleTest)
 pio run                        # Build only (no tests)
 ./publish.sh                   # Transpile, test, then publish to PlatformIO registry
@@ -20,11 +20,11 @@ There is no single-test runner configured; all 23 tests run together via `pio te
 ## Architecture
 
 **Struct + Scope design** — the library is:
-- `src/J1939Message.cnx` — C-Next source (edit this)
+- `src/J1939Message.cnx` — cnx source (edit this)
 - `src/J1939Message.c` — generated C implementation (do not edit directly)
 - `include/J1939Message.h` — generated C header (do not edit directly)
 
-**C-Next transpilation:** Run `cnx src/J1939Message.cnx` to regenerate `.c` and `.h` files. The `cnx.config.json` configures `basePath: "src"` and `headerOut: "include"` so headers land in `include/` without an extra `src/` prefix.
+**cnx transpilation:** Run `cnx src/J1939Message.cnx` to regenerate `.c` and `.h` files. The `cnx.config.json` configures `basePath: "src"` and `headerOut: "include"` so headers land in `include/` without an extra `src/` prefix.
 
 **J1939 CAN ID bit layout (29-bit):**
 ```
@@ -66,7 +66,7 @@ MCU with its own SA so a listener collects health keyed by source address.
 ## Dependencies
 
 - **GoogleTest** — test framework, configured via `test_framework = googletest` in platformio.ini.
-- No runtime dependencies. C-Next's built-in bit indexing (`canId[0, 8]`) replaces the former SeaDash dependency.
+- No runtime dependencies. cnx's built-in bit indexing (`canId[0, 8]`) replaces the former SeaDash dependency.
 
 ## Testing
 
